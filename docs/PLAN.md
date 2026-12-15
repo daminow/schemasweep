@@ -39,8 +39,8 @@ Target release: **v0.1.0** = phases 0–8 complete. Phase 9 is the release.
       from the catalog with `shortDescription` and `helpUri` pointing at
       `docs/RULES.md#<id>`, results with `partialFingerprints`. Wire the
       `sarif` format in `internal/cli`. Verify: golden SARIF for the fixture;
-      upload succeeds in CI with `github/codeql-action/upload-sarif` on the
-      fixture (job may be `continue-on-error` for forks).
+      the golden validates against the official SARIF 2.1.0 JSON Schema in a
+      test (schema file vendored under `testdata/schemas/`).
 - [ ] **0.4 Baseline.** `report.baseline` path: load a previous report.json,
       mark findings whose fingerprint is present as `"baseline": true`,
       exclude them from `fail_on`, summarize new vs known. Verify: unit test
@@ -56,7 +56,8 @@ Target release: **v0.1.0** = phases 0–8 complete. Phase 9 is the release.
 - [ ] **0.6 Report package tests.** Markdown escaping, `MaxSeverity`,
       `Summarize`. Verify: coverage of `internal/report` ≥ 80 %.
 
-Exit criteria: CI green on Linux/macOS/Windows; `make check` passes locally.
+Exit criteria: `sh scripts/check.sh` passes, including the cross-OS vet and
+build for linux, darwin and windows.
 
 ## Phase 1 — Migration sources
 
@@ -222,10 +223,14 @@ round-trip passes.
       dialect: apply its up migrations to a fresh database (with the
       migrations' own SQL, via the driver), inspect, assert SCH009 finds zero
       drift. This cross-checks the parser, replay and inspector against the
-      real engine. CI job `integration` runs them on Linux.
+      real engine. `make integration` runs them locally; when Docker is
+      unavailable, install the engines natively and point the tests at them
+      with `SCHEMASWEEP_TEST_PG_DSN`, `SCHEMASWEEP_TEST_MYSQL_DSN`,
+      `SCHEMASWEEP_TEST_MARIADB_DSN` (tests skip with a clear message when a
+      DSN is unset, and `make integration` fails if any was skipped).
 
-Exit criteria: integration job green for pg 13 and 18, MySQL 8.4,
-MariaDB 11.4, SQLite.
+Exit criteria: `make integration` passes against pg 13 and 18, MySQL 8.4,
+MariaDB 11.4 and SQLite with no skipped tests.
 
 ## Phase 7 — Code usage
 
@@ -283,9 +288,9 @@ known-used ones.
       list of open-source projects into `.corpus/` (git-ignored) — e.g.
       Mattermost (golang-migrate-style SQL), Cal.com (Prisma), Twenty
       (TypeORM), Zulip (Django), a pg_dump of a large schema — and runs
-      analyze on each. CI job `corpus` (weekly, manual dispatch) asserts no
-      crash, parse rate ≥ 99 %, and records timings in the job summary.
-- [ ] **9.2 Benchmarks** for the budgets in `docs/ARCHITECTURE.md` with a
+      analyze on each. `make corpus` asserts no crash and parse rate ≥ 99 %,
+      and writes timings to `.corpus/summary.md`.
+- [ ] **9.2 Benchmarks** (`make bench`) for the budgets in `docs/ARCHITECTURE.md` with a
       synthetic generator (`internal/testgen`): 10k migrations, 1M statements.
 - [ ] **9.3 goreleaser**: archives for linux/darwin/windows × amd64/arm64,
       checksums, SBOM, Homebrew tap and Scoop manifest (disabled until the

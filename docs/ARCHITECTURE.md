@@ -122,7 +122,8 @@ reports against it.
 
 ## Performance budgets
 
-Measured by benchmarks in CI (`make bench`), on a 4-core runner:
+Measured with `make bench` on a 4-core machine; record the numbers in the
+commit body of any change that affects them:
 
 | Workload | Budget |
 |---|---|

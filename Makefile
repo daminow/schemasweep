@@ -2,6 +2,7 @@ SHELL := /bin/sh
 GO ?= go
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 LDFLAGS := -s -w -X github.com/daminow/schemasweep/internal/version.Version=$(VERSION)
+GOLANGCI_LINT_VERSION ?= v2.16.0
 
 .PHONY: build test race lint fuzz bench golden integration check clean
 
@@ -15,7 +16,7 @@ race:
 	$(GO) test -race -count=1 ./...
 
 lint:
-	golangci-lint run
+	$(GO) run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION) run
 
 fuzz:
 	$(GO) test ./internal/sqlscan -run '^$$' -fuzz FuzzSplit -fuzztime 60s
