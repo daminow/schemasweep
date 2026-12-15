@@ -1,0 +1,48 @@
+# Databases for integration tests (go test -tags integration ./...).
+# Throwaway credentials for local containers only.
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: sweep
+      POSTGRES_PASSWORD: sweep
+      POSTGRES_DB: sweep
+    ports: ["55432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sweep"]
+      interval: 2s
+      retries: 30
+
+  postgres13:
+    image: postgres:13-alpine
+    environment:
+      POSTGRES_USER: sweep
+      POSTGRES_PASSWORD: sweep
+      POSTGRES_DB: sweep
+    ports: ["55413:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sweep"]
+      interval: 2s
+      retries: 30
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: sweep
+      MYSQL_DATABASE: sweep
+    ports: ["53306:3306"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-psweep"]
+      interval: 2s
+      retries: 60
+
+  mariadb:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: sweep
+      MARIADB_DATABASE: sweep
+    ports: ["53307:3306"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      retries: 60

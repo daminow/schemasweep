@@ -1,0 +1,121 @@
+{
+  "schema_version": "1",
+  "tool": {
+    "name": "schemasweep",
+    "version": "dev"
+  },
+  "project": {
+    "dialect": "postgres"
+  },
+  "inputs": {
+    "migration_sources": [
+      "db/migrations (golang-migrate)"
+    ],
+    "migrations": 6,
+    "scripts": 7,
+    "statements": 9,
+    "bytes": 591,
+    "live_database": false,
+    "code_files": 0
+  },
+  "summary": {
+    "total": 4,
+    "by_severity": {
+      "high": 2,
+      "low": 1,
+      "medium": 1
+    },
+    "by_rule": {
+      "MIG001": 1,
+      "MIG005": 1,
+      "MIG011": 1,
+      "MIG013": 1
+    },
+    "needs_judgment": 1
+  },
+  "findings": [
+    {
+      "rule_id": "MIG001",
+      "title": "Duplicate migration version",
+      "message": "version 3 is used by 2 migrations; tools apply only one of them or fail",
+      "severity": "high",
+      "confidence": "high",
+      "category": "migrations",
+      "locations": [
+        {
+          "file": "db/migrations/3_add_status.up.sql",
+          "line": 1
+        },
+        {
+          "file": "db/migrations/0003_reindex_email.up.sql",
+          "line": 1
+        }
+      ],
+      "evidence": {
+        "migrations": "3_add_status, 0003_reindex_email"
+      },
+      "fix": {
+        "description": "Renumber all but the oldest migration to a new, unused version.",
+        "safe": false
+      },
+      "fingerprint": "6b28bc52b9c1b88c"
+    },
+    {
+      "rule_id": "MIG011",
+      "title": "Malformed SQL in migration",
+      "message": "unterminated string",
+      "severity": "high",
+      "confidence": "high",
+      "category": "migrations",
+      "locations": [
+        {
+          "file": "db/migrations/0005_broken.up.sql",
+          "line": 1,
+          "column": 26
+        }
+      ],
+      "fingerprint": "d17a1f6c2570f712"
+    },
+    {
+      "rule_id": "MIG005",
+      "title": "Duplicate statement in migrations",
+      "message": "the same statement runs 2 times: create index users_email_idx on users(email)",
+      "severity": "medium",
+      "confidence": "medium",
+      "category": "migrations",
+      "locations": [
+        {
+          "file": "db/migrations/0001_create_users.up.sql",
+          "line": 7
+        },
+        {
+          "file": "db/migrations/0003_reindex_email.up.sql",
+          "line": 2
+        }
+      ],
+      "evidence": {
+        "normalized": "create index users_email_idx on users(email)"
+      },
+      "fingerprint": "bf7e084f82de6ebe"
+    },
+    {
+      "rule_id": "MIG013",
+      "title": "Empty migration",
+      "message": "migration 0004_placeholder contains no statements",
+      "severity": "low",
+      "confidence": "high",
+      "category": "migrations",
+      "locations": [
+        {
+          "file": "db/migrations/0004_placeholder.up.sql",
+          "line": 1
+        }
+      ],
+      "fix": {
+        "description": "Delete the migration if it was never applied anywhere; otherwise keep it, since tools track applied versions.",
+        "safe": false
+      },
+      "fingerprint": "296e991fd4888dd7"
+    }
+  ]
+}

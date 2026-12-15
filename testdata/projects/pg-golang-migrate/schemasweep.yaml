@@ -1,0 +1,8 @@
+version: 1
+dialect: postgres
+migrations:
+  - path: db/migrations
+    format: auto
+report:
+  out_dir: .schemasweep
+  fail_on: high

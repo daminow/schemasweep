@@ -1,0 +1,32 @@
+{
+  "schema_version": "1",
+  "instructions": "Each task is a finding that deterministic analysis could not settle.\nAnswer every task with exactly one decision object in decisions.json:\n{\"task_id\": \"...\", \"action\": <one of allowed_actions>, \"rationale\": \"<one or two sentences citing facts or snippets>\"}.\nUse \"needs_human\" when the evidence is insufficient. Use \"custom_sql\" only when it is allowed,\nand then also provide \"up\" and \"down\" statement lists; they are re-validated before use.\nDo not invent facts that are not in the task.",
+  "tasks": [
+    {
+      "id": "task-bf7e084f82de6ebe",
+      "rule_id": "MIG005",
+      "fingerprint": "bf7e084f82de6ebe",
+      "question": "Duplicate statement in migrations: the same statement runs 2 times: create index users_email_idx on users(email). Is this a real problem, and what should be done?",
+      "facts": {
+        "normalized": "create index users_email_idx on users(email)"
+      },
+      "snippets": [
+        {
+          "file": "db/migrations/0001_create_users.up.sql",
+          "start_line": 4,
+          "text": "    legacy_flag boolean\n);\n\nCREATE INDEX users_email_idx ON users (email);\n"
+        },
+        {
+          "file": "db/migrations/0003_reindex_email.up.sql",
+          "start_line": 1,
+          "text": "-- Re-created by a second developer who did not see 0001.\ncreate index users_email_idx on users(email);\n"
+        }
+      ],
+      "allowed_actions": [
+        "keep",
+        "custom_sql",
+        "needs_human"
+      ]
+    }
+  ]
+}
